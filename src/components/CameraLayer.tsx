@@ -7,9 +7,15 @@ import {useLocation} from "../app/providers/LocationProvider";
 
 interface CameraLayerProps {
   opacity?: number;
+  corners?: {
+    topLeft: [number, number]; // [longitude, latitude]
+    topRight: [number, number];
+    bottomLeft: [number, number];
+    bottomRight: [number, number];
+  };
 }
 
-export function useCameraLayer({opacity = 0.7}: CameraLayerProps) {
+export function useCameraLayer({opacity = 0.7, corners}: CameraLayerProps) {
   const {stream, isActive} = useCamera();
   const {latitude, longitude} = useLocation();
 
@@ -116,14 +122,36 @@ export function useCameraLayer({opacity = 0.7}: CameraLayerProps) {
   }, [stream, isActive, scheduleNextFrame]);
 
   // Compute bounds; provide a fallback so the layer can render before geolocation
-  const bounds = useMemo<[number, number, number, number]>(() => {
-    if (latitude != null && longitude != null) {
+  const bounds = useMemo(() => {
+    if (corners) {
+      // Fix 90-degree clockwise rotation by remapping corners
+      // The image appears rotated 90° CW, so we need to rotate our corner mapping 90° CCW
+      // Original: topLeft -> topRight -> bottomRight -> bottomLeft
+      // Rotated: bottomLeft -> topLeft -> topRight -> bottomRight
+      return [
+        corners.bottomLeft, // What we call topLeft is actually bottomLeft in image space
+        corners.topLeft, // What we call topRight is actually topLeft in image space
+        corners.topRight, // What we call bottomRight is actually topRight in image space
+        corners.bottomRight, // What we call bottomLeft is actually bottomRight in image space
+      ] as [
+        [number, number],
+        [number, number],
+        [number, number],
+        [number, number]
+      ];
+    } else if (latitude != null && longitude != null) {
+      // Default rectangular bounds when no corners specified
       const d = 0.002;
-      return [longitude - d, latitude - d, longitude + d, latitude + d];
+      return [longitude - d, latitude - d, longitude + d, latitude + d] as [
+        number,
+        number,
+        number,
+        number
+      ];
     }
     // fallback small box somewhere safe (or make this a prop)
-    return [-122.45, 37.75, -122.44, 37.76];
-  }, [latitude, longitude]);
+    return [-122.45, 37.75, -122.44, 37.76] as [number, number, number, number];
+  }, [corners, latitude, longitude]);
 
   const layer = useMemo(() => {
     if (!isActive || !videoReady || !videoPromise) {

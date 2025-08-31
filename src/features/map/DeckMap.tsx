@@ -4,19 +4,74 @@ import {TileLayer} from "@deck.gl/geo-layers";
 import {useDeck} from "../../app/providers/DeckProvider";
 import {useLocation} from "../../app/providers/LocationProvider";
 import {useCameraLayer} from "../../components/CameraLayer";
+import {useCornerMarkersLayer} from "../../components/CornerMarkersLayer";
 import type {MapViewState} from "@deck.gl/core";
-import {useEffect, useRef} from "react";
+import {useEffect, useRef, useState, useCallback} from "react";
 import type {DeckGLRef} from "@deck.gl/react";
+import type {PickingInfo} from "@deck.gl/core";
 
 interface DeckMapProps {
   cameraOpacity?: number;
+  corners?: {
+    topLeft: [number, number]; // [longitude, latitude]
+    topRight: [number, number];
+    bottomLeft: [number, number];
+    bottomRight: [number, number];
+  };
+  showCornerMarkers?: boolean;
+  onCornerMove?: (corner: string, longitude: number, latitude: number) => void;
 }
 
-export default function DeckMap({cameraOpacity = 0.7}: DeckMapProps) {
+export default function DeckMap({
+  cameraOpacity = 0.7,
+  corners,
+  showCornerMarkers = false,
+  onCornerMove,
+}: DeckMapProps) {
   const deckRef = useRef<DeckGLRef | null>(null);
   const {viewState, setViewState, layers} = useDeck();
   const {latitude, longitude, permission} = useLocation();
   const hasInitiallycentered = useRef(false);
+
+  // Drag state for corner markers
+  const [dragState, setDragState] = useState<{
+    isDragging: boolean;
+    draggedCorner: string | null;
+  }>({
+    isDragging: false,
+    draggedCorner: null,
+  });
+
+  // Handle corner marker clicks and dragging
+  const handleClick = useCallback((info: PickingInfo) => {
+    if (info.layer?.id === "corner-markers" && info.object) {
+      const cornerData = info.object as {id: string};
+      setDragState({
+        isDragging: true,
+        draggedCorner: cornerData.id,
+      });
+    }
+  }, []);
+
+  const handleDrag = useCallback(
+    (info: PickingInfo) => {
+      if (dragState.isDragging && dragState.draggedCorner && onCornerMove) {
+        const [dragLon, dragLat] = info.coordinate || [
+          longitude || 0,
+          latitude || 0,
+        ];
+        onCornerMove(dragState.draggedCorner, dragLon, dragLat);
+      }
+    },
+    [dragState, onCornerMove, latitude, longitude]
+  );
+
+  const handleDragEnd = useCallback(() => {
+    setDragState({
+      isDragging: false,
+      draggedCorner: null,
+    });
+  }, []);
 
   // Center map on user location when location is available (only once)
   useEffect(() => {
@@ -78,17 +133,20 @@ export default function DeckMap({cameraOpacity = 0.7}: DeckMapProps) {
       : null;
 
   // Camera layer - projected onto the map
-
-  // const deckRedraw = useCallback(() => {
-  //   deckRef.current?.deck?.redraw("true");
-  // }, []);
   const cameraLayer = useCameraLayer({
     opacity: cameraOpacity,
+    corners: corners,
+  });
+
+  const cornerMarkersLayer = useCornerMarkersLayer({
+    corners: corners,
+    isVisible: showCornerMarkers,
   });
 
   const allLayers = [
     tileLayer,
     cameraLayer,
+    cornerMarkersLayer,
     userLocationLayer,
     ...layers,
   ].filter(Boolean);
@@ -110,6 +168,9 @@ export default function DeckMap({cameraOpacity = 0.7}: DeckMapProps) {
           setViewState(info.viewState as MapViewState);
         }
       }}
+      onClick={handleClick}
+      onDrag={handleDrag}
+      onDragEnd={handleDragEnd}
       layers={allLayers}
       style={{width: "100vw", height: "100vh"}}
     />

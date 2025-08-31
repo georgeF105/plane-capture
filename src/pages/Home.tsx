@@ -6,7 +6,6 @@ import PerspectiveTransform from "../components/PerspectiveTransform";
 import CameraControls from "../components/CameraControls";
 import AlignmentTools from "../components/AlignmentTools";
 import GridOverlay from "../components/GridOverlay";
-import CornerMarkers from "../components/CornerMarkers";
 import CameraDebugThumbnail from "../components/CameraDebugThumbnail";
 import {useApp} from "../app/providers/AppProvider";
 import {useLocation} from "../app/providers/LocationProvider";
@@ -15,7 +14,7 @@ import {useEffect, useState} from "react";
 
 export default function Home() {
   const {showToast} = useApp();
-  const {permission, watchLocation, error} = useLocation();
+  const {permission, watchLocation, error, latitude, longitude} = useLocation();
   const {isActive, startCamera, stopCamera, isLoading, opacity} = useCamera();
   const [showPermissionModal, setShowPermissionModal] = useState(false);
 
@@ -29,6 +28,30 @@ export default function Home() {
     bottomLeft: {x: 20, y: 80},
     bottomRight: {x: 80, y: 80},
   });
+
+  // Geographic corner coordinates for the camera layer
+  const [geographicCorners, setGeographicCorners] = useState<
+    | {
+        topLeft: [number, number];
+        topRight: [number, number];
+        bottomLeft: [number, number];
+        bottomRight: [number, number];
+      }
+    | undefined
+  >(undefined);
+
+  // Initialize geographic corners when location is available
+  useEffect(() => {
+    if (latitude != null && longitude != null && !geographicCorners) {
+      const offset = 0.002; // Small offset around current location
+      setGeographicCorners({
+        topLeft: [longitude - offset, latitude + offset],
+        topRight: [longitude + offset, latitude + offset],
+        bottomLeft: [longitude - offset, latitude - offset],
+        bottomRight: [longitude + offset, latitude - offset],
+      });
+    }
+  }, [latitude, longitude, geographicCorners]);
 
   // Show permission modal on app start if permission not yet determined
   useEffect(() => {
@@ -84,6 +107,16 @@ export default function Home() {
       bottomLeft: {x: 20, y: 80},
       bottomRight: {x: 80, y: 80},
     });
+    // Reset geographic corners to default positions
+    if (latitude != null && longitude != null) {
+      const offset = 0.002;
+      setGeographicCorners({
+        topLeft: [longitude - offset, latitude + offset],
+        topRight: [longitude + offset, latitude + offset],
+        bottomLeft: [longitude - offset, latitude - offset],
+        bottomRight: [longitude + offset, latitude - offset],
+      });
+    }
     showToast("Alignment tools reset");
   };
 
@@ -97,11 +130,32 @@ export default function Home() {
     );
   };
 
+  const handleGeographicCornerMove = (
+    corner: string,
+    longitude: number,
+    latitude: number
+  ) => {
+    setGeographicCorners((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        [corner]: [longitude, latitude],
+      };
+    });
+    console.log(
+      `Geographic corner ${corner} moved to: ${longitude.toFixed(
+        6
+      )}, ${latitude.toFixed(6)}`
+    );
+  };
+
   return (
     <div className="relative w-screen h-screen">
       <DeckMap
-        cameraCorners={perspectiveMode ? cornerPositions : undefined}
+        corners={perspectiveMode ? geographicCorners : undefined}
         cameraOpacity={opacity}
+        showCornerMarkers={showCorners && perspectiveMode}
+        onCornerMove={handleGeographicCornerMove}
       />
 
       {/* Remove camera overlays since camera is now in deck.gl */}
@@ -120,11 +174,7 @@ export default function Home() {
       {isActive && (
         <>
           <GridOverlay isVisible={showGrid} />
-          <CornerMarkers
-            isVisible={showCorners}
-            onCornerMove={handleCornerMove}
-            initialCorners={cornerPositions}
-          />
+          {/* Using map-based corner markers instead of DOM overlay */}
         </>
       )}
 
