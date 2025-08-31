@@ -2,7 +2,7 @@ import React, {createContext, useState, useCallback} from "react";
 import {useLocation} from "./LocationProvider";
 
 export interface GeographicCorners {
-  topLeft: [number, number];    // [longitude, latitude]
+  topLeft: [number, number]; // [longitude, latitude]
   topRight: [number, number];
   bottomLeft: [number, number];
   bottomRight: [number, number];
@@ -15,11 +15,19 @@ export interface GeographicCornersContextType {
   initializeCorners: () => void;
 }
 
-export const GeographicCornersContext = createContext<GeographicCornersContextType | undefined>(undefined);
+export const GeographicCornersContext = createContext<
+  GeographicCornersContextType | undefined
+>(undefined);
 
-export default function GeographicCornersProvider({children}: {children: React.ReactNode}) {
+export default function GeographicCornersProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const {latitude, longitude} = useLocation();
-  const [corners, setCorners] = useState<GeographicCorners | undefined>(undefined);
+  const [corners, setCorners] = useState<GeographicCorners | undefined>(
+    undefined
+  );
 
   const initializeCorners = useCallback(() => {
     if (latitude != null && longitude != null) {
@@ -33,16 +41,23 @@ export default function GeographicCornersProvider({children}: {children: React.R
     }
   }, [latitude, longitude]);
 
-  const updateCorner = useCallback((corner: string, newLongitude: number, newLatitude: number) => {
-    setCorners((prev) => {
-      if (!prev) return prev;
-      return {
-        ...prev,
-        [corner]: [newLongitude, newLatitude],
-      };
-    });
-    console.log(`Geographic corner ${corner} moved to: ${newLongitude.toFixed(6)}, ${newLatitude.toFixed(6)}`);
-  }, []);
+  const updateCorner = useCallback(
+    (corner: string, newLongitude: number, newLatitude: number) => {
+      setCorners((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          [corner]: [newLongitude, newLatitude],
+        };
+      });
+      console.log(
+        `Geographic corner ${corner} moved to: ${newLongitude.toFixed(
+          6
+        )}, ${newLatitude.toFixed(6)}`
+      );
+    },
+    []
+  );
 
   const resetCorners = useCallback(() => {
     if (latitude != null && longitude != null) {
