@@ -1,19 +1,19 @@
-import { useEffect, useRef } from 'react';
-import { useCamera } from '../app/providers/CameraProvider';
-import { useApp } from '../app/providers/AppProvider';
+import {useEffect, useRef} from "react";
+import {useCamera} from "../app/providers/CameraProvider";
+import {useApp} from "../app/providers/AppProvider";
 
 interface CameraOverlayProps {
   opacity?: number;
   isVisible?: boolean;
 }
 
-export default function CameraOverlay({ 
-  opacity = 0.7, 
-  isVisible = true 
+export default function CameraOverlay({
+  opacity = 0.7,
+  isVisible = true,
 }: CameraOverlayProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const { stream, isActive, error } = useCamera();
-  const { showToast } = useApp();
+  const {stream, isActive, error} = useCamera();
+  const {showToast} = useApp();
 
   // Connect video element to camera stream
   useEffect(() => {
@@ -36,12 +36,12 @@ export default function CameraOverlay({
   return (
     <div
       style={{
-        position: 'absolute',
+        position: "absolute",
         top: 0,
         left: 0,
-        width: '100%',
-        height: '100%',
-        pointerEvents: 'none', // Allow map interactions underneath
+        width: "100%",
+        height: "100%",
+        pointerEvents: "none", // Allow map interactions underneath
         zIndex: 10, // Above map, below UI elements
         opacity: opacity,
       }}
@@ -52,33 +52,33 @@ export default function CameraOverlay({
         playsInline
         muted
         style={{
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover', // Fill container while maintaining aspect ratio
-          transform: 'scaleX(-1)', // Mirror the video for natural feel
+          width: "100%",
+          height: "100%",
+          objectFit: "cover", // Fill container while maintaining aspect ratio
+          transform: "scaleX(-1)", // Mirror the video for natural feel
         }}
         onLoadedMetadata={() => {
-          console.log('Camera feed loaded');
+          console.log("Camera feed loaded");
         }}
         onError={(e) => {
-          console.error('Video element error:', e);
-          showToast('Video playback error');
+          console.error("Video element error:", e);
+          showToast("Video playback error");
         }}
       />
-      
+
       {/* Camera overlay indicators */}
       <div
         style={{
-          position: 'absolute',
-          top: '16px',
-          left: '16px',
-          backgroundColor: 'rgba(0, 255, 0, 0.8)',
-          color: 'white',
-          padding: '4px 8px',
-          borderRadius: '4px',
-          fontSize: '12px',
-          fontWeight: 'bold',
-          pointerEvents: 'none',
+          position: "absolute",
+          top: "16px",
+          left: "16px",
+          backgroundColor: "rgba(0, 255, 0, 0.8)",
+          color: "white",
+          padding: "4px 8px",
+          borderRadius: "4px",
+          fontSize: "12px",
+          fontWeight: "bold",
+          pointerEvents: "none",
         }}
       >
         LIVE
@@ -87,27 +87,27 @@ export default function CameraOverlay({
       {/* Center crosshair for alignment */}
       <div
         style={{
-          position: 'absolute',
-          top: '50%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          width: '40px',
-          height: '40px',
-          border: '2px solid rgba(255, 255, 255, 0.8)',
-          borderRadius: '50%',
-          pointerEvents: 'none',
+          position: "absolute",
+          top: "50%",
+          left: "50%",
+          transform: "translate(-50%, -50%)",
+          width: "40px",
+          height: "40px",
+          border: "2px solid rgba(255, 255, 255, 0.8)",
+          borderRadius: "50%",
+          pointerEvents: "none",
         }}
       >
         <div
           style={{
-            position: 'absolute',
-            top: '50%',
-            left: '50%',
-            transform: 'translate(-50%, -50%)',
-            width: '8px',
-            height: '8px',
-            backgroundColor: 'rgba(255, 255, 255, 0.8)',
-            borderRadius: '50%',
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            width: "8px",
+            height: "8px",
+            backgroundColor: "rgba(255, 255, 255, 0.8)",
+            borderRadius: "50%",
           }}
         />
       </div>

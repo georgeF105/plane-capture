@@ -1,18 +1,20 @@
-import { useCamera } from '../app/providers/CameraProvider';
+import {useCamera} from "../app/providers/CameraProvider";
 
 interface CameraControlsProps {
   isVisible?: boolean;
 }
 
-export default function CameraControls({ isVisible = true }: CameraControlsProps) {
-  const { 
-    isActive, 
-    facingMode, 
-    switchCamera, 
+export default function CameraControls({
+  isVisible = true,
+}: CameraControlsProps) {
+  const {
+    isActive,
+    facingMode,
+    switchCamera,
     isLoading,
     captureFrame,
     opacity,
-    setOpacity 
+    setOpacity,
   } = useCamera();
 
   if (!isActive || !isVisible) {
@@ -23,7 +25,7 @@ export default function CameraControls({ isVisible = true }: CameraControlsProps
     const frameData = captureFrame();
     if (frameData) {
       // For now, just create a download link
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.download = `plane-capture-${Date.now()}.jpg`;
       link.href = frameData;
       link.click();
@@ -33,15 +35,15 @@ export default function CameraControls({ isVisible = true }: CameraControlsProps
   return (
     <div
       style={{
-        position: 'fixed',
-        bottom: '24px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        display: 'flex',
-        gap: '12px',
-        backgroundColor: 'rgba(0, 0, 0, 0.7)',
-        borderRadius: '24px',
-        padding: '12px 16px',
+        position: "fixed",
+        bottom: "24px",
+        left: "50%",
+        transform: "translateX(-50%)",
+        display: "flex",
+        gap: "12px",
+        backgroundColor: "rgba(0, 0, 0, 0.7)",
+        borderRadius: "24px",
+        padding: "12px 16px",
         zIndex: 1000,
       }}
     >
@@ -50,30 +52,30 @@ export default function CameraControls({ isVisible = true }: CameraControlsProps
         onClick={switchCamera}
         disabled={isLoading}
         style={{
-          backgroundColor: isLoading ? '#6b7280' : '#374151',
-          color: 'white',
-          border: 'none',
-          borderRadius: '50%',
-          width: '48px',
-          height: '48px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          cursor: isLoading ? 'not-allowed' : 'pointer',
-          fontSize: '20px',
-          transition: 'all 0.2s ease',
+          backgroundColor: isLoading ? "#6b7280" : "#374151",
+          color: "white",
+          border: "none",
+          borderRadius: "50%",
+          width: "48px",
+          height: "48px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          cursor: isLoading ? "not-allowed" : "pointer",
+          fontSize: "20px",
+          transition: "all 0.2s ease",
         }}
         onMouseEnter={(e) => {
           if (!isLoading) {
-            e.currentTarget.style.backgroundColor = '#4b5563';
+            e.currentTarget.style.backgroundColor = "#4b5563";
           }
         }}
         onMouseLeave={(e) => {
           if (!isLoading) {
-            e.currentTarget.style.backgroundColor = '#374151';
+            e.currentTarget.style.backgroundColor = "#374151";
           }
         }}
-        title={`Switch to ${facingMode === 'user' ? 'back' : 'front'} camera`}
+        title={`Switch to ${facingMode === "user" ? "back" : "front"} camera`}
       >
         🔄
       </button>
@@ -82,26 +84,26 @@ export default function CameraControls({ isVisible = true }: CameraControlsProps
       <button
         onClick={handleCapture}
         style={{
-          backgroundColor: '#dc2626',
-          color: 'white',
-          border: 'none',
-          borderRadius: '50%',
-          width: '56px',
-          height: '56px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          cursor: 'pointer',
-          fontSize: '24px',
-          transition: 'all 0.2s ease',
+          backgroundColor: "#dc2626",
+          color: "white",
+          border: "none",
+          borderRadius: "50%",
+          width: "56px",
+          height: "56px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          cursor: "pointer",
+          fontSize: "24px",
+          transition: "all 0.2s ease",
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.backgroundColor = '#b91c1c';
-          e.currentTarget.style.transform = 'scale(1.05)';
+          e.currentTarget.style.backgroundColor = "#b91c1c";
+          e.currentTarget.style.transform = "scale(1.05)";
         }}
         onMouseLeave={(e) => {
-          e.currentTarget.style.backgroundColor = '#dc2626';
-          e.currentTarget.style.transform = 'scale(1)';
+          e.currentTarget.style.backgroundColor = "#dc2626";
+          e.currentTarget.style.transform = "scale(1)";
         }}
         title="Capture frame"
       >
@@ -111,15 +113,15 @@ export default function CameraControls({ isVisible = true }: CameraControlsProps
       {/* Opacity Control */}
       <div
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          backgroundColor: '#374151',
-          borderRadius: '20px',
-          padding: '8px 12px',
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          backgroundColor: "#374151",
+          borderRadius: "20px",
+          padding: "8px 12px",
         }}
       >
-        <span style={{ color: 'white', fontSize: '12px' }}>👁️</span>
+        <span style={{color: "white", fontSize: "12px"}}>👁️</span>
         <input
           type="range"
           min="0.1"
@@ -128,12 +130,12 @@ export default function CameraControls({ isVisible = true }: CameraControlsProps
           value={opacity}
           onChange={(e) => setOpacity(parseFloat(e.target.value))}
           style={{
-            width: '80px',
-            height: '4px',
-            background: '#6b7280',
-            borderRadius: '2px',
-            outline: 'none',
-            cursor: 'pointer',
+            width: "80px",
+            height: "4px",
+            background: "#6b7280",
+            borderRadius: "2px",
+            outline: "none",
+            cursor: "pointer",
           }}
           title="Camera opacity"
         />

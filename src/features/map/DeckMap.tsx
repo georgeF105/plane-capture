@@ -3,10 +3,17 @@ import {BitmapLayer, ScatterplotLayer} from "@deck.gl/layers";
 import {TileLayer} from "@deck.gl/geo-layers";
 import {useDeck} from "../../app/providers/DeckProvider";
 import {useLocation} from "../../app/providers/LocationProvider";
+import {useCameraLayer} from "../../components/CameraLayer";
 import type {MapViewState} from "@deck.gl/core";
 import {useEffect, useRef} from "react";
+import type {DeckGLRef} from "@deck.gl/react";
 
-export default function DeckMap() {
+interface DeckMapProps {
+  cameraOpacity?: number;
+}
+
+export default function DeckMap({cameraOpacity = 0.7}: DeckMapProps) {
+  const deckRef = useRef<DeckGLRef | null>(null);
   const {viewState, setViewState, layers} = useDeck();
   const {latitude, longitude, permission} = useLocation();
   const hasInitiallycentered = useRef(false);
@@ -54,7 +61,7 @@ export default function DeckMap() {
     },
   });
 
-  // User location marker (blue dot)
+  // User location layer (blue dot)
   const userLocationLayer =
     latitude !== null && longitude !== null
       ? new ScatterplotLayer({
@@ -62,20 +69,35 @@ export default function DeckMap() {
           data: [{position: [longitude, latitude]}],
           getPosition: (d: {position: [number, number]}) => d.position,
           getRadius: 8,
-          getFillColor: [59, 130, 246], // Blue color
-          getLineColor: [255, 255, 255], // White border
-          getLineWidth: 2,
-          radiusScale: 1,
-          radiusMinPixels: 8,
+          getFillColor: [0, 150, 255, 200], // Blue with some transparency
+          getLineColor: [255, 255, 255, 255], // White border
+          lineWidthMinPixels: 2,
+          radiusMinPixels: 6,
           radiusMaxPixels: 12,
         })
       : null;
 
-  // Combine all layers
-  const allLayers = [tileLayer, userLocationLayer, ...layers].filter(Boolean);
+  // Camera layer - projected onto the map
+
+  // const deckRedraw = useCallback(() => {
+  //   deckRef.current?.deck?.redraw("true");
+  // }, []);
+  const cameraLayer = useCameraLayer({
+    opacity: cameraOpacity,
+  });
+
+  const allLayers = [
+    tileLayer,
+    cameraLayer,
+    userLocationLayer,
+    ...layers,
+  ].filter(Boolean);
 
   return (
     <DeckGL
+      ref={deckRef}
+      deviceProps={{type: "webgl"}}
+      _animate={true}
       initialViewState={viewState}
       viewState={viewState}
       controller={true}
