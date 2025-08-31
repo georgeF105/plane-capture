@@ -2,22 +2,16 @@ import {BitmapLayer} from "@deck.gl/layers";
 import {useMemo, useEffect, useRef, useState, useCallback} from "react";
 import {useCamera} from "../app/providers/CameraProvider";
 import {useLocation} from "../app/providers/LocationProvider";
-// If you really want textureParameters, import GL constants:
-// import {GL} from '@luma.gl/constants';
+import {useGeographicCorners} from "../app/providers/useGeographicCorners";
 
 interface CameraLayerProps {
   opacity?: number;
-  corners?: {
-    topLeft: [number, number]; // [longitude, latitude]
-    topRight: [number, number];
-    bottomLeft: [number, number];
-    bottomRight: [number, number];
-  };
 }
 
-export function useCameraLayer({opacity = 0.7, corners}: CameraLayerProps) {
+export function useCameraLayer({opacity = 0.7}: CameraLayerProps) {
   const {stream, isActive} = useCamera();
   const {latitude, longitude} = useLocation();
+  const {corners} = useGeographicCorners();
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
 

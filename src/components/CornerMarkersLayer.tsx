@@ -1,16 +1,11 @@
 import {ScatterplotLayer} from "@deck.gl/layers";
 import {useMemo} from "react";
 import {useLocation} from "../app/providers/LocationProvider";
+import {useGeographicCorners} from "../app/providers/useGeographicCorners";
+import type {PickingInfo} from "@deck.gl/core";
 
 interface CornerMarkersLayerProps {
-  corners?: {
-    topLeft: [number, number]; // [longitude, latitude]
-    topRight: [number, number];
-    bottomLeft: [number, number];
-    bottomRight: [number, number];
-  };
   isVisible?: boolean;
-  onCornerMove?: (corner: string, longitude: number, latitude: number) => void;
 }
 
 interface CornerMarkerData {
@@ -20,10 +15,10 @@ interface CornerMarkerData {
 }
 
 export function useCornerMarkersLayer({
-  corners,
   isVisible = false,
 }: CornerMarkersLayerProps) {
   const {latitude, longitude} = useLocation();
+  const {corners, updateCorner} = useGeographicCorners();
 
   const layer = useMemo(() => {
     if (!isVisible || !corners || latitude == null || longitude == null) {
@@ -65,8 +60,17 @@ export function useCornerMarkersLayer({
       radiusMinPixels: 12,
       radiusMaxPixels: 25,
       pickable: true,
+      onDrag: (info: PickingInfo, event) => {
+        if (info.object && info.coordinate) {
+          const cornerData = info.object as CornerMarkerData;
+          const [lon, lat] = info.coordinate;
+          updateCorner(cornerData.id, lon, lat);
+          // event.stopPropagation();
+          event.stopImmediatePropagation();
+        }
+      },
     });
-  }, [corners, isVisible, latitude, longitude]);
+  }, [corners, isVisible, latitude, longitude, updateCorner]);
 
   return layer;
 }
