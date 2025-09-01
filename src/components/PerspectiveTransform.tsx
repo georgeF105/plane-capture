@@ -17,7 +17,7 @@ export default function PerspectiveTransform({
 }: PerspectiveTransformProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const animationFrameRef = useRef<number | undefined>();
+  const animationFrameRef = useRef<number | undefined>(undefined);
   const {stream, isActive, error} = useCamera();
   const {showToast} = useApp();
 
@@ -87,19 +87,20 @@ export default function PerspectiveTransform({
             ctx.save();
 
             // Calculate transformation based on corner positions
-            const srcCorners = [
-              [0, 0],
-              [video.videoWidth, 0],
-              [video.videoWidth, video.videoHeight],
-              [0, video.videoHeight],
-            ];
+            // TODO: Implement proper perspective transformation using these corners
+            // const srcCorners = [
+            //   [0, 0],
+            //   [video.videoWidth, 0],
+            //   [video.videoWidth, video.videoHeight],
+            //   [0, video.videoHeight],
+            // ];
 
-            const dstCorners = [
-              [canvasCorners.topLeft.x, canvasCorners.topLeft.y],
-              [canvasCorners.topRight.x, canvasCorners.topRight.y],
-              [canvasCorners.bottomRight.x, canvasCorners.bottomRight.y],
-              [canvasCorners.bottomLeft.x, canvasCorners.bottomLeft.y],
-            ];
+            // const dstCorners = [
+            //   [canvasCorners.topLeft.x, canvasCorners.topLeft.y],
+            //   [canvasCorners.topRight.x, canvasCorners.topRight.y],
+            //   [canvasCorners.bottomRight.x, canvasCorners.bottomRight.y],
+            //   [canvasCorners.bottomLeft.x, canvasCorners.bottomLeft.y],
+            // ];
 
             // For now, use a simpler transformation - scale and translate
             // This could be enhanced with a proper perspective transformation library
