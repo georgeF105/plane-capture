@@ -80,7 +80,7 @@ export class PerspectiveBitmapLayer extends CompositeLayer<PerspectiveBitmapLaye
     }
 
     // For now, let's use a simpler approach with fewer subdivisions to test
-    const subdivisions = 4; // 4x4 grid = 16 pieces instead of 64
+    const subdivisions = 8; // 4x4 grid = 16 pieces instead of 64
     const layers: BitmapLayer[] = [];
 
     const [topLeft, topRight, bottomRight, bottomLeft] = corners;
@@ -151,10 +151,10 @@ export class PerspectiveBitmapLayer extends CompositeLayer<PerspectiveBitmapLaye
         const cellId = `${row}-${col}`;
         const croppedCanvasPromise = this.createCroppedCanvas(
           video,
-          u1,
-          u2,
           v1,
-          v2
+          v2,
+          1 - u1,
+          1 - u2
         );
 
         // Create a BitmapLayer for this cell with the cropped image promise
