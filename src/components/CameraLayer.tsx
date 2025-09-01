@@ -1,8 +1,9 @@
-import {BitmapLayer} from "@deck.gl/layers";
 import {useMemo, useEffect, useRef, useState, useCallback} from "react";
+import {BitmapLayer} from "@deck.gl/layers";
 import {useCamera} from "../app/providers/CameraProvider";
 import {useLocation} from "../app/providers/LocationProvider";
 import {useGeographicCorners} from "../app/providers/useGeographicCorners";
+import {PerspectiveBitmapLayer} from "./PerspectiveBitmapLayer";
 
 interface CameraLayerProps {
   opacity?: number;
@@ -91,9 +92,7 @@ export function useCameraLayer({opacity = 0.7}: CameraLayerProps) {
     return () => {
       // Cancel frame callbacks
       if (rvfcIdRef.current != null) {
-        // @ts-ignore
         if (typeof video.cancelVideoFrameCallback === "function") {
-          // @ts-ignore
           video.cancelVideoFrameCallback(rvfcIdRef.current);
         }
         rvfcIdRef.current = null;
@@ -152,6 +151,30 @@ export function useCameraLayer({opacity = 0.7}: CameraLayerProps) {
       return null;
     }
 
+    // If we have 4-corner bounds, use the perspective layer
+    if (
+      corners &&
+      Array.isArray(bounds) &&
+      bounds.length === 4 &&
+      Array.isArray(bounds[0])
+    ) {
+      console.log("Using PerspectiveBitmapLayer with corners:", bounds);
+      return new PerspectiveBitmapLayer({
+        id: "camera-layer-perspective",
+        image: videoPromise, // Now passing the actual HTMLVideoElement
+        corners: bounds as [
+          [number, number],
+          [number, number],
+          [number, number],
+          [number, number]
+        ],
+        opacity,
+        pickable: false,
+      });
+    }
+
+    // Fallback to regular BitmapLayer for rectangular bounds
+    console.log("Using regular BitmapLayer");
     return new BitmapLayer({
       id: "camera-layer",
       image: videoPromise,
@@ -159,7 +182,7 @@ export function useCameraLayer({opacity = 0.7}: CameraLayerProps) {
       opacity,
       pickable: false,
     });
-  }, [isActive, videoReady, bounds, opacity, videoPromise]);
+  }, [isActive, videoReady, corners, bounds, videoPromise, opacity]);
 
   return layer;
 }
