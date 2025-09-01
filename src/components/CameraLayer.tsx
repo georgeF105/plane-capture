@@ -158,7 +158,6 @@ export function useCameraLayer({opacity = 0.7}: CameraLayerProps) {
       bounds.length === 4 &&
       Array.isArray(bounds[0])
     ) {
-      console.log("Using PerspectiveBitmapLayer with corners:", bounds);
       return new PerspectiveBitmapLayer({
         id: "camera-layer-perspective",
         image: videoPromise, // Now passing the actual HTMLVideoElement
