@@ -103,9 +103,8 @@ export default function DeckMap({
     <DeckGL
       ref={deckRef}
       deviceProps={{type: "webgl"}}
-      _animate={true}
-      initialViewState={viewState}
-      viewState={viewState}
+      initialViewState={{...viewState, minZoom: 1, maxZoom: 24}}
+      viewState={{...viewState, minZoom: 1, maxZoom: 24}}
       controller={{
         dragMode: "pan",
         touchZoom: true,
